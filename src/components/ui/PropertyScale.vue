@@ -87,8 +87,9 @@ const hasExplain = computed(() => Boolean(props.question || props.explication))
 
 .scale__q {
   flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  /* Cible tactile ≥ 44 px (contrat a11y PRODUCT.md). */
+  width: 44px;
+  height: 44px;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--fs-body);

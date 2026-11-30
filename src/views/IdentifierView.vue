@@ -6,8 +6,22 @@
     <header class="identifier__tete">
       <h1 class="identifier__titre">Identifier</h1>
       <p v-if="specimen" class="identifier__nom t-mono">{{ specimen.nom }}</p>
-      <p v-else class="identifier__absent t-mono">Spécimen introuvable.</p>
     </header>
+
+    <!-- État vide : pas de spécimen. Une seule issue claire : en créer un. -->
+    <section v-if="!specimen && carnet.charge" class="identifier__vide">
+      <p class="identifier__vide-texte t-mono">
+        Aucun spécimen à identifier. Crée-en un, observe-le, puis reviens ici.
+      </p>
+      <CellButton
+        class="identifier__vide-cta"
+        coord="A1"
+        title="Nouveau spécimen"
+        subtitle="Observer un bois"
+        :cols="2"
+        @click="creerEtObserver"
+      />
+    </section>
 
     <template v-if="specimen">
       <!-- Les essences en bande horizontale : candidates d'abord, exclues ensuite.
@@ -145,7 +159,7 @@
  * On parle toujours de « proposition », jamais d'une conclusion définitive.
  */
 import { computed, onMounted, reactive } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import GridPaper from '@/components/ui/GridPaper.vue'
 import Crosshairs from '@/components/ui/Crosshairs.vue'
 import VerticalLabel from '@/components/ui/VerticalLabel.vue'
@@ -161,10 +175,16 @@ import type { Cell } from '@/components/ui/grid'
 
 const props = defineProps<{ specimenId?: string }>()
 const carnet = useCarnetStore()
+const router = useRouter()
 
 onMounted(() => {
   void carnet.initialiser()
 })
+
+async function creerEtObserver(): Promise<void> {
+  const id = await carnet.creer('Spécimen sans nom')
+  router.push(`/observer/${id}`)
+}
 
 const croix: Cell[] = [
   [1, 1], [2, 1],
@@ -311,9 +331,23 @@ async function confirmer(id: EssenceId): Promise<void> {
   color: var(--ink-2);
 }
 
-.identifier__absent {
-  /* État vide neutre : le vermillon est réservé au registre et au destructif. */
+/* État vide : bloc de récupération, pas de vermillon (réservé registre/destructif). */
+.identifier__vide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--minor);
+  padding: var(--cell);
+  border: var(--line) dashed var(--ink-3);
+}
+
+.identifier__vide-texte {
+  margin: 0;
   color: var(--ink-2);
+  max-width: 34ch;
+}
+
+.identifier__vide-cta {
+  align-self: flex-start;
 }
 
 /* Essences en bande horizontale : défilement latéral, pas de longue liste verticale. */
@@ -393,22 +427,34 @@ async function confirmer(id: EssenceId): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: calc(var(--minor) / 2);
-  padding-bottom: calc(var(--minor) / 2);
-  border-bottom: var(--line) solid var(--grid-major);
+  margin-bottom: calc(var(--minor) / 2);
 }
 
 .identifier__critere-tete {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--minor);
   width: 100%;
   min-height: 44px;
-  padding: calc(var(--minor) / 2) 0;
+  padding: calc(var(--minor) / 2);
   background: transparent;
-  border: none;
+  /* Filet encre : la ligne se lit comme une commande tappable, pas du texte. */
+  border: var(--line) solid var(--ink);
   text-align: left;
   cursor: pointer;
+  transition: background var(--t-fast) linear, color var(--t-fast) linear;
+}
+
+.identifier__critere-tete:active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.identifier__critere-tete:active .identifier__critere-nom,
+.identifier__critere-tete:active .identifier__critere-valeur,
+.identifier__critere-tete:active .identifier__critere-chevron {
+  color: var(--paper);
 }
 
 .identifier__critere-nom {
@@ -423,9 +469,18 @@ async function confirmer(id: EssenceId): Promise<void> {
   min-width: 0;
 }
 
+/* Chevron dans une case bordée : affordance tactile explicite. */
 .identifier__critere-chevron {
   flex: 0 0 auto;
-  color: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--ink);
+  border: var(--line) solid var(--ink);
+  font-size: var(--fs-body);
+  line-height: 1;
 }
 
 .identifier__pourquoi-btn {

@@ -116,7 +116,7 @@ function select(id: string) {
 }
 
 .choice--selected .choice__aide {
+  /* Pleine opacité : l'aide reste lisible (AA) sur l'aplat de mousse. */
   color: var(--moss-ink);
-  opacity: 0.8;
 }
 </style>

@@ -1,5 +1,7 @@
 <template>
   <div v-if="defi" class="defi">
+    <Plate class="defi__plate" :rows="12">
+    <div class="defi__content">
     <header class="defi__head">
       <RouterLink class="defi__retour t-label" :to="{ name: 'defis' }">← Défis</RouterLink>
       <h1 class="defi__titre">{{ defi.titre }}</h1>
@@ -40,22 +42,58 @@
       </template>
 
       <h2 class="defi__h2">Les essences de l'atlas</h2>
-      <div class="defi__choix">
-        <button
-          v-for="e in essences"
-          :key="e.id"
-          type="button"
-          class="defi__bois"
-          :class="{
-            'defi__bois--sel': choix?.type === 'essence' && choix.essenceId === e.id,
-            'defi__bois--signal': e.registre,
-          }"
-          @click="choisirEssence(e.id)"
-        >
-          <span class="defi__bois-nom">{{ e.nom }}</span>
-          <span class="defi__bois-sub t-label">{{ e.coordonnee }}</span>
-        </button>
-      </div>
+      <!-- Filtre : évite le « mur » de toutes les essences d'un coup. -->
+      <input
+        v-model="recherche"
+        type="search"
+        class="defi__recherche"
+        placeholder="Filtrer par nom…"
+        aria-label="Filtrer les essences par nom"
+      />
+
+      <!-- Recherche active : liste à plat des résultats. -->
+      <template v-if="recherche.trim()">
+        <div v-if="essencesFiltrees.length" class="defi__choix">
+          <button
+            v-for="e in essencesFiltrees"
+            :key="e.id"
+            type="button"
+            class="defi__bois"
+            :class="{
+              'defi__bois--sel': choix?.type === 'essence' && choix.essenceId === e.id,
+              'defi__bois--signal': e.registre,
+            }"
+            @click="choisirEssence(e.id)"
+          >
+            <span class="defi__bois-nom">{{ e.nom }}</span>
+            <span class="defi__bois-sub t-label">{{ e.coordonnee }}</span>
+          </button>
+        </div>
+        <p v-else class="defi__texte t-mono">Aucune essence ne correspond à « {{ recherche }} ».</p>
+      </template>
+
+      <!-- Sinon : regroupé feuillus / résineux pour alléger le balayage. -->
+      <template v-else>
+        <template v-for="groupe in groupesEssences" :key="groupe.titre">
+          <h3 v-if="groupe.liste.length" class="defi__groupe-titre t-label">{{ groupe.titre }}</h3>
+          <div v-if="groupe.liste.length" class="defi__choix">
+            <button
+              v-for="e in groupe.liste"
+              :key="e.id"
+              type="button"
+              class="defi__bois"
+              :class="{
+                'defi__bois--sel': choix?.type === 'essence' && choix.essenceId === e.id,
+                'defi__bois--signal': e.registre,
+              }"
+              @click="choisirEssence(e.id)"
+            >
+              <span class="defi__bois-nom">{{ e.nom }}</span>
+              <span class="defi__bois-sub t-label">{{ e.coordonnee }}</span>
+            </button>
+          </div>
+        </template>
+      </template>
 
       <div class="defi__nav">
         <button type="button" class="defi__back t-label" @click="etape = 1">← Le besoin</button>
@@ -163,6 +201,8 @@
         </div>
       </template>
     </section>
+    </div>
+    </Plate>
   </div>
 
   <div v-else class="defi defi--absent">
@@ -190,6 +230,7 @@ import { evaluer, LIBELLES_GLOBAL } from '@/engine/defis'
 import { useCarnetStore } from '@/stores/carnet'
 import { useDemoStore } from '@/stores/demo'
 import Panel from '@/components/ui/Panel.vue'
+import Plate from '@/components/ui/Plate.vue'
 import Chip from '@/components/ui/Chip.vue'
 import CellButton from '@/components/ui/CellButton.vue'
 import Stepper from '@/components/screens/defis/Stepper.vue'
@@ -207,6 +248,22 @@ type Choix =
   | { type: 'essence'; essenceId: EssenceId }
 const choix = ref<Choix | null>(null)
 const cites = ref<ProprieteId[]>([])
+
+// Filtre de l'étape 2 : éviter le « mur » de toutes les essences d'un coup.
+const recherche = ref('')
+function sansAccent(s: string): string {
+  return s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
+}
+const essencesFiltrees = computed(() => {
+  const q = sansAccent(recherche.value.trim())
+  if (!q) return essences
+  return essences.filter((e) => sansAccent(e.nom).includes(q))
+})
+// Regroupement botanique : résineux (coupe « resineux-… ») vs feuillus.
+const groupesEssences = computed(() => [
+  { titre: 'Feuillus', liste: essences.filter((e) => !e.coupe.startsWith('resineux')) },
+  { titre: 'Résineux', liste: essences.filter((e) => e.coupe.startsWith('resineux')) },
+])
 const raison = ref('')
 const verdict = ref<Verdict | null>(null)
 const analyseVue = ref(false)
@@ -353,7 +410,12 @@ watch(
 </script>
 
 <style scoped>
-.defi {
+/* Surface « planche » (réf. B) : le défi est un écran de déduction/savoir. */
+.defi__plate {
+  width: 100%;
+}
+
+.defi__content {
   display: flex;
   flex-direction: column;
   gap: var(--minor);
@@ -416,6 +478,22 @@ watch(
   color: var(--ink-2);
 }
 
+/* Filtre de l'étape 2 : ≥ 16 px (anti-zoom iOS). */
+.defi__recherche {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--minor);
+  font: 300 var(--fs-input) / 1.4 var(--font-body);
+  color: var(--ink);
+  background: var(--plate);
+  border: var(--line) solid var(--ink);
+}
+
+.defi__groupe-titre {
+  margin-top: calc(var(--minor) / 2);
+  color: var(--ink-2);
+}
+
 .defi__choix {
   display: flex;
   flex-wrap: wrap;
@@ -460,8 +538,9 @@ watch(
 }
 
 .defi__bois-sub {
+  /* Pleine opacité : la coordonnée garde son contraste (l'atténuation la faisait
+     tomber sous AA sur mousse et sur vermillon). */
   color: inherit;
-  opacity: 0.8;
 }
 
 .defi__chips {
@@ -580,14 +659,17 @@ watch(
   color: var(--ink);
 }
 
+/* Lien de navigation : encre (AA). Le vermillon reste réservé au registre et au
+   destructif — il ne sert pas d'accent décoratif sur un lien « Autres défis → ». */
 .defi__lien {
-  color: var(--signal);
+  color: var(--ink);
   font-family: var(--font-display);
   font-weight: 500;
   font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .defi__lien-registre {

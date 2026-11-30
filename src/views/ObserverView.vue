@@ -3,95 +3,100 @@
     <Crosshairs :cells="croix" />
     <VerticalLabel class="observer__vlabel" title="OBSERVER" />
 
-    <!-- Fiche de test plein écran (via ?test=<id>). -->
-    <template v-if="testActif">
-      <TestFiche :test="testActif" @fermer="fermerFiche">
-        <template #observer>
-          <!-- Soupeser : champs + règle de densité. -->
-          <SoupeserFiche
-            v-if="testActif.id === 'soupeser'"
-            :mesures="specimen?.mesures"
-            @mesures="onMesures"
-            @categorie="onCategorieMasse"
+    <header class="observer__tete">
+      <span class="observer__coord t-label">Spécimen</span>
+      <input
+        v-if="specimen"
+        class="observer__nom"
+        :value="specimen.nom"
+        aria-label="Nom du spécimen"
+        @change="onRenommer"
+      />
+    </header>
+
+    <!-- État vide : aucun spécimen (lien profond, refresh…). On ne laisse pas
+         de tuiles inertes ; une seule issue claire : en créer un. -->
+    <section v-if="!specimen && carnet.charge" class="observer__vide">
+      <p class="observer__vide-texte t-mono">
+        Aucun spécimen ici. Crée-en un pour commencer à observer un bois.
+      </p>
+      <CellButton
+        class="observer__vide-cta"
+        coord="A1"
+        title="Nouveau spécimen"
+        subtitle="Observer un bois"
+        :cols="2"
+        @click="creerEtObserver"
+      />
+    </section>
+
+    <!-- Observation : les tuiles de test se déplient sur place (pas de prise
+         plein écran) pour garder l'œil sur le bois et la grille visible. -->
+    <template v-else-if="specimen">
+      <section v-for="g in groupes" :key="g.titre" class="observer__groupe">
+        <h2 class="observer__groupe-titre">{{ g.titre }}</h2>
+        <div class="observer__tuiles">
+          <CellButton
+            v-for="t in g.tests"
+            :key="t.id"
+            :title="t.titre"
+            :subtitle="etatTest(t)"
+            :active="estFait(t) || ouvertId === t.id"
+            :aria-expanded="ouvertId === t.id"
+            aria-controls="observer-fiche"
+            @click="basculerFiche(t.id)"
           />
-          <!-- Autres tests : un ChoiceCells par critère / propriété alimenté. -->
-          <template v-else>
-            <div
-              v-for="critere in criteresDuTest"
-              :key="critere.id"
-              class="observer__critere"
-            >
-              <p class="observer__question t-mono">{{ critere.question }}</p>
-              <ChoiceCells
-                :options="critere.options"
-                :label="critere.question"
-                :model-value="specimen?.answers[critere.id]"
-                @update:model-value="(v) => onReponseCritere(critere.id, v)"
-              />
-            </div>
-            <!-- Tests de propriété (flexion, fendage, allumage). -->
-            <div v-if="testActif.type === 'propriete' && testActif.options" class="observer__critere">
-              <p class="observer__question t-mono">{{ testActif.observer }}</p>
-              <ChoiceCells
-                :options="testActif.options"
-                :label="testActif.observer"
-                :allow-unknown="false"
-                :model-value="specimen?.resultatsTests[testActif.id]"
-                @update:model-value="(v) => onResultatPropriete(v)"
-              />
-            </div>
+        </div>
+
+        <!-- Fiche dépliée sous le groupe qui contient le test ouvert. -->
+        <TestFiche
+          v-if="testActif && g.tests.some((t) => t.id === ouvertId)"
+          id="observer-fiche"
+          :test="testActif"
+          class="observer__fiche"
+          @fermer="fermerFiche"
+        >
+          <template #observer>
+            <SoupeserFiche
+              v-if="testActif.id === 'soupeser'"
+              :mesures="specimen?.mesures"
+              @mesures="onMesures"
+              @categorie="onCategorieMasse"
+            />
+            <template v-else>
+              <div
+                v-for="critere in criteresDuTest"
+                :key="critere.id"
+                class="observer__critere"
+              >
+                <p class="observer__question t-mono">{{ critere.question }}</p>
+                <ChoiceCells
+                  :options="critere.options"
+                  :label="critere.question"
+                  :model-value="specimen?.answers[critere.id]"
+                  @update:model-value="(v) => onReponseCritere(critere.id, v)"
+                />
+              </div>
+              <div
+                v-if="testActif.type === 'propriete' && testActif.options"
+                class="observer__critere"
+              >
+                <p class="observer__question t-mono">{{ testActif.observer }}</p>
+                <ChoiceCells
+                  :options="testActif.options"
+                  :label="testActif.observer"
+                  :allow-unknown="false"
+                  :model-value="specimen?.resultatsTests[testActif.id]"
+                  @update:model-value="(v) => onResultatPropriete(v)"
+                />
+              </div>
+            </template>
           </template>
-        </template>
-      </TestFiche>
-    </template>
-
-    <!-- Vue principale de l'observation. -->
-    <template v-else>
-      <header class="observer__tete">
-        <span class="observer__coord t-label">Spécimen</span>
-        <input
-          v-if="specimen"
-          class="observer__nom"
-          :value="specimen.nom"
-          aria-label="Nom du spécimen"
-          @change="onRenommer"
-        />
-        <p v-else class="observer__absent t-mono">Spécimen introuvable.</p>
-      </header>
-
-      <!-- Pour identifier. -->
-      <section class="observer__groupe">
-        <h2 class="observer__groupe-titre">Pour identifier</h2>
-        <div class="observer__tuiles">
-          <CellButton
-            v-for="t in testsIdentifier"
-            :key="t.id"
-            :title="t.titre"
-            :subtitle="etatTest(t)"
-            :active="estFait(t)"
-            @click="ouvrirFiche(t.id)"
-          />
-        </div>
-      </section>
-
-      <!-- Pour comprendre. -->
-      <section class="observer__groupe">
-        <h2 class="observer__groupe-titre">Pour comprendre</h2>
-        <div class="observer__tuiles">
-          <CellButton
-            v-for="t in testsComprendre"
-            :key="t.id"
-            :title="t.titre"
-            :subtitle="etatTest(t)"
-            :active="estFait(t)"
-            @click="ouvrirFiche(t.id)"
-          />
-        </div>
+        </TestFiche>
       </section>
 
       <!-- Vers l'identification. -->
       <CellButton
-        v-if="specimen"
         class="observer__suite"
         title="Identifier ce spécimen →"
         :cols="2"
@@ -104,10 +109,11 @@
 <script setup lang="ts">
 /**
  * Observer (§8.2) — papier. Deux groupes de tuiles (pour identifier / pour
- * comprendre), fiche de test plein écran via ?test=<id>, bouton vers
- * l'identification.
+ * comprendre). La fiche de test se déplie **inline** sous son groupe (plus de
+ * prise plein écran) : l'élan n'est pas cassé, la grille reste visible.
+ * Un lien profond `?test=<id>` (depuis Identifier) ouvre le test correspondant.
  */
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import GridPaper from '@/components/ui/GridPaper.vue'
 import Crosshairs from '@/components/ui/Crosshairs.vue'
@@ -128,6 +134,11 @@ const carnet = useCarnetStore()
 
 onMounted(() => {
   void carnet.initialiser()
+  // Ouverture directe d'un test via ?test=<id> (lien « Faire ce test » d'Identifier).
+  const q = route.query.test
+  if (typeof q === 'string' && tests.some((t) => t.id === q)) {
+    ouvertId.value = q as TestId
+  }
 })
 
 const croix: Cell[] = [
@@ -149,13 +160,16 @@ const testsIdentifier = computed(() =>
 const testsComprendre = computed(() =>
   ID_COMPRENDRE.map((id) => tests.find((t) => t.id === id)).filter((t): t is Test => !!t),
 )
+const groupes = computed(() => [
+  { titre: 'Pour identifier', tests: testsIdentifier.value },
+  { titre: 'Pour comprendre', tests: testsComprendre.value },
+])
 
-// Fiche active via ?test=<id>.
-const testActif = computed<Test | null>(() => {
-  const id = route.query.test
-  if (typeof id !== 'string') return null
-  return tests.find((t) => t.id === id) ?? null
-})
+// Test déplié inline (null = aucun).
+const ouvertId = ref<TestId | null>(null)
+const testActif = computed<Test | null>(() =>
+  ouvertId.value ? tests.find((t) => t.id === ouvertId.value) ?? null : null,
+)
 
 // Critères alimentés par le test actif (pour les tests de type critère).
 const criteresDuTest = computed(() => {
@@ -166,14 +180,17 @@ const criteresDuTest = computed(() => {
     .filter((c): c is NonNullable<typeof c> => !!c)
 })
 
-function ouvrirFiche(id: TestId): void {
-  router.push({ query: { ...route.query, test: id } })
+function basculerFiche(id: TestId): void {
+  ouvertId.value = ouvertId.value === id ? null : id
 }
 
 function fermerFiche(): void {
-  const q = { ...route.query }
-  delete q.test
-  router.push({ query: q })
+  ouvertId.value = null
+}
+
+async function creerEtObserver(): Promise<void> {
+  const id = await carnet.creer('Spécimen sans nom')
+  router.push(`/observer/${id}`)
 }
 
 /** Libellé d'état d'une tuile : « à faire » ou le résultat retenu. */
@@ -272,9 +289,23 @@ async function onRenommer(e: Event): Promise<void> {
   border: var(--line) solid var(--ink);
 }
 
-.observer__absent {
-  /* État vide neutre : le vermillon est réservé au registre et au destructif. */
+/* État vide : bloc de récupération, pas de vermillon (réservé registre/destructif). */
+.observer__vide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--minor);
+  padding: var(--cell);
+  border: var(--line) dashed var(--ink-3);
+}
+
+.observer__vide-texte {
+  margin: 0;
   color: var(--ink-2);
+  max-width: 34ch;
+}
+
+.observer__vide-cta {
+  align-self: flex-start;
 }
 
 .observer__groupe {
@@ -293,6 +324,14 @@ async function onRenommer(e: Event): Promise<void> {
   gap: var(--minor);
 }
 
+/* Fiche dépliée inline : panneau bordé, calé sous les tuiles de son groupe. */
+.observer__fiche {
+  margin-top: var(--minor);
+  padding: var(--minor);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--ink);
+}
+
 .observer__suite {
   margin-top: var(--minor);
 }
@@ -301,7 +340,6 @@ async function onRenommer(e: Event): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: var(--minor);
-  margin-bottom: var(--cell);
 }
 
 .observer__question {

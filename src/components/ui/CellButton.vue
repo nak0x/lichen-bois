@@ -118,6 +118,17 @@ const spanStyle = computed<CSSProperties>(() => ({
   opacity: 0.75;
 }
 
+/* Sur l'aplat de mousse, la coordonnée reste lisible (AA) : pas d'atténuation. */
+.cell-btn--active .cell-btn__coord {
+  opacity: 1;
+}
+
+/* Tuile signal (registre) : coordonnée vermillon à pleine opacité — l'atténuation
+   la faisait tomber à ~2.2:1. Pleine, le vermillon sur papier tient son contraste. */
+.cell-btn--signal .cell-btn__coord {
+  opacity: 1;
+}
+
 .cell-btn__body {
   display: flex;
   flex-direction: column;

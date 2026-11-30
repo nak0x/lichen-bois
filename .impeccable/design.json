@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T00:00:00Z",
+  "title": "Design System: Lichen — Module Bois",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Papier chaud", "canonical": "#EBE5DF", "tonalRamp": ["#1b1915", "#3a352d", "#5c544a", "#817767", "#a79b8a", "#c7bcac", "#dfd6ca", "#f4efe8"] },
+      "paper-raised": { "role": "neutral", "displayName": "Papier relevé", "canonical": "#F4F0EB", "tonalRamp": ["#1d1b17", "#3c372f", "#5e574c", "#847a6c", "#aaa08f", "#cdc3b4", "#e6ddd2", "#f8f4ee"] },
+      "plate": { "role": "neutral", "displayName": "Planche", "canonical": "#FFFFFF", "tonalRamp": ["#1a1a1a", "#3a3a3a", "#5c5c5c", "#808080", "#a6a6a6", "#cccccc", "#e8e8e8", "#ffffff"] },
+      "ink": { "role": "primary", "displayName": "Encre", "canonical": "#1B1A17", "tonalRamp": ["#111010", "#1b1a17", "#2e2c27", "#45413a", "#5e554d", "#7a7064", "#a79b8a", "#d8cec5"] },
+      "ink-2": { "role": "neutral", "displayName": "Encre 2", "canonical": "#5E554D", "tonalRamp": ["#1b1915", "#2e2a24", "#443f37", "#5e554d", "#7b7065", "#9c9183", "#c2b8a9", "#e2dbd0"] },
+      "ink-3": { "role": "neutral", "displayName": "Encre 3", "canonical": "#6B635A", "tonalRamp": ["#1b1917", "#302d29", "#46403b", "#5b544d", "#6b635a", "#8a847c", "#b5b1ad", "#f3f2f1"] },
+      "grid-minor": { "role": "neutral", "displayName": "Taupe de grille mineure", "canonical": "#D8CEC5", "tonalRamp": ["#2a2620", "#443f36", "#60594e", "#817868", "#a79b8a", "#c6bbac", "#d8cec5", "#efe8e0"] },
+      "grid-major": { "role": "neutral", "displayName": "Taupe de grille majeure", "canonical": "#A9978A", "tonalRamp": ["#241f1a", "#3c352d", "#574d42", "#75695b", "#937f6e", "#a9978a", "#c7b8ab", "#e6ddd4"] },
+      "plate-grid": { "role": "neutral", "displayName": "Gris de planche", "canonical": "#DCDCD8", "tonalRamp": ["#1f1f1d", "#393937", "#5a5a56", "#7e7e79", "#a4a49f", "#c6c6c1", "#dcdcd8", "#f0f0ed"] },
+      "cross": { "role": "neutral", "displayName": "Brun de croix", "canonical": "#4E4037", "tonalRamp": ["#171210", "#2c231d", "#40332b", "#4e4037", "#6b584c", "#8d7868", "#b6a394", "#e0d4c9"] },
+      "moss": { "role": "primary", "displayName": "Vert de mousse", "canonical": "#8A9A3B", "tonalRamp": ["#1c2010", "#2e3417", "#42501f", "#56662a", "#6f8233", "#8a9a3b", "#afbd6e", "#dce2be"] },
+      "moss-soft": { "role": "primary", "displayName": "Mousse claire", "canonical": "#DCE2BE", "tonalRamp": ["#20240f", "#333a17", "#4a5321", "#66722b", "#879640", "#aabd6c", "#c6d196", "#dce2be"] },
+      "moss-ink": { "role": "primary", "displayName": "Mousse foncée", "canonical": "#262E0E", "tonalRamp": ["#0a0c04", "#111506", "#191e09", "#20270c", "#262e0e", "#535a40", "#939787", "#edeeeb"] },
+      "signal": { "role": "secondary", "displayName": "Vermillon d'alerte", "canonical": "#C0432A", "tonalRamp": ["#2d0d06", "#4e160c", "#722014", "#962c1c", "#c0432a", "#d46a55", "#e49a8c", "#f3d9d2"] },
+      "signal-soft": { "role": "secondary", "displayName": "Vermillon doux", "canonical": "#F3D9D2", "tonalRamp": ["#3a140c", "#5c2016", "#822e20", "#a8402c", "#c86a55", "#e29a8a", "#eec0b5", "#f3d9d2"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Grands titres d'accueil et d'écran, mot-symbole." },
+      "headline": { "displayName": "Headline", "purpose": "h1, titres d'écran et noms d'essence." },
+      "title": { "displayName": "Title", "purpose": "h2, titres de tuiles et de panneaux." },
+      "body": { "displayName": "Body", "purpose": "Texte courant en monospace, posé sur le papier." },
+      "label": { "displayName": "Label", "purpose": "Coordonnées, étiquettes, chips, clés de navigation." },
+      "vertical": { "displayName": "Vertical", "purpose": "Titre d'écran ou d'essence dans la marge droite." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "t-fast", "value": "120ms linear", "purpose": "Bascule d'état (sélection, pression) ; aucun rebond." },
+      { "name": "t-cell", "value": "28ms", "purpose": "Délai par cellule de la révélation en escalier (GridReveal), plafonnée à ~900ms." }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "400px" },
+      { "name": "desktop", "value": "900px" },
+      { "name": "max-width", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Cell Button (tuile)",
+      "kind": "button",
+      "refersTo": "cell-button",
+      "description": "Tuile de navigation/action occupant N×M cellules, coordonnée en haut à gauche ; active en aplat de mousse, pressée en inversion encre/papier.",
+      "html": "<a class=\"ds-cell-btn\" href=\"#\"><span class=\"ds-cell-btn__coord\">B2</span><span class=\"ds-cell-btn__body\"><span class=\"ds-cell-btn__title\">OBSERVER</span><span class=\"ds-cell-btn__sub\">regarder avant de nommer</span></span></a>",
+      "css": ".ds-cell-btn { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 96px; padding: 14px; text-decoration: none; color: #1B1A17; background: transparent; border: 1px solid #1B1A17; font-family: 'Inter Tight', system-ui, sans-serif; transition: background 120ms linear, color 120ms linear; } .ds-cell-btn__coord { font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; } .ds-cell-btn__title { font-weight: 700; font-size: 22px; letter-spacing: -0.01em; line-height: 1; text-transform: uppercase; } .ds-cell-btn__sub { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 300; font-size: 11px; letter-spacing: 0.03em; color: #5E554D; margin-top: 4px; } .ds-cell-btn:hover { background: #8A9A3B; color: #262E0E; border-color: #262E0E; } .ds-cell-btn:hover .ds-cell-btn__sub { color: #262E0E; } .ds-cell-btn:active { background: #1B1A17; color: #EBE5DF; } .ds-cell-btn:focus-visible { outline: 2px solid #262E0E; outline-offset: 1px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Étiquette à filet 1 px ; sélectionnée en aplat de mousse.",
+      "html": "<button class=\"ds-chip ds-chip--selected\">FRÊNE</button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 6px 10px; font-family: 'Inter Tight', system-ui, sans-serif; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #1B1A17; background: transparent; border: 1px solid #1B1A17; transition: background 120ms linear, color 120ms linear; } .ds-chip--selected { background: #8A9A3B; color: #262E0E; border-color: #262E0E; } .ds-chip:focus-visible { outline: 2px solid #262E0E; outline-offset: 1px; }"
+    },
+    {
+      "name": "Choice Cell",
+      "kind": "custom",
+      "refersTo": "choice",
+      "description": "Choix exclusif à case carrée 16 px ; sélectionné en aplat de mousse, case pleine.",
+      "html": "<button class=\"ds-choice ds-choice--selected\"><span class=\"ds-choice__mark\"></span><span class=\"ds-choice__text\"><span class=\"ds-choice__label\">Résine qui colle au couteau</span><span class=\"ds-choice__aide\">odeur de pin franche</span></span></button>",
+      "css": ".ds-choice { display: flex; align-items: flex-start; gap: 14px; min-height: 44px; width: 100%; padding: 14px; text-align: left; color: #1B1A17; background: transparent; border: 1px solid #1B1A17; transition: background 120ms linear, color 120ms linear; } .ds-choice__mark { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; border: 1px solid currentColor; } .ds-choice--selected { background: #8A9A3B; color: #262E0E; border-color: #262E0E; } .ds-choice--selected .ds-choice__mark { background: #262E0E; } .ds-choice__text { display: flex; flex-direction: column; gap: 2px; } .ds-choice__label { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 400; font-size: 15px; letter-spacing: 0.02em; line-height: 1.4; } .ds-choice__aide { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 300; font-size: 11px; color: #5E554D; } .ds-choice--selected .ds-choice__aide { color: #262E0E; opacity: 0.8; } .ds-choice:focus-visible { outline: 2px solid #262E0E; outline-offset: 1px; }"
+    },
+    {
+      "name": "Panel — signal (registre)",
+      "kind": "card",
+      "refersTo": "panel-signal",
+      "description": "Encadré du registre « ce qui ne se déduit pas » : fond vermillon doux, filet et titre vermillon.",
+      "html": "<section class=\"ds-panel ds-panel--signal\"><div class=\"ds-panel__head\"><h2 class=\"ds-panel__title\">NE SE DÉDUIT PAS</h2></div><div class=\"ds-panel__body\">L'if est toxique dans toutes ses parties. Cela ne s'observe pas : c'est transmis.</div></section>",
+      "css": ".ds-panel { padding: 14px; background: transparent; border: 1px solid #1B1A17; } .ds-panel__head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 7px; } .ds-panel__title { margin: 0; font-family: 'Inter Tight', system-ui, sans-serif; font-weight: 700; font-size: 22px; text-transform: uppercase; letter-spacing: -0.01em; } .ds-panel__body { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 300; font-size: 15px; line-height: 1.55; } .ds-panel--signal { background: #F3D9D2; border-color: #C0432A; } .ds-panel--signal .ds-panel__title { color: #C0432A; }"
+    },
+    {
+      "name": "Panel — safety",
+      "kind": "card",
+      "refersTo": "panel-safety",
+      "description": "Encadré SÉCURITÉ : aplat d'encre pleine, texte papier.",
+      "html": "<section class=\"ds-panel ds-panel--safety\"><div class=\"ds-panel__head\"><h2 class=\"ds-panel__title\">SÉCURITÉ</h2></div><div class=\"ds-panel__body\">Lame vers l'extérieur. Jamais la main dans l'axe de la coupe.</div></section>",
+      "css": ".ds-panel { padding: 14px; border: 1px solid #1B1A17; } .ds-panel__head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 7px; } .ds-panel__title { margin: 0; font-family: 'Inter Tight', system-ui, sans-serif; font-weight: 700; font-size: 22px; text-transform: uppercase; letter-spacing: -0.01em; } .ds-panel__body { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 300; font-size: 15px; line-height: 1.55; } .ds-panel--safety { background: #1B1A17; color: #EBE5DF; border-color: #1B1A17; }"
+    },
+    {
+      "name": "Bottom Nav",
+      "kind": "nav",
+      "refersTo": "bottom-nav-item",
+      "description": "Navigation basse fixe, 5 cellules séparées par un filet ; onglet actif en mousse claire.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav__item ds-nav__item--active\"><span class=\"ds-nav__key\">A</span><span class=\"ds-nav__label\">Observer</span></a><a class=\"ds-nav__item\"><span class=\"ds-nav__key\">B</span><span class=\"ds-nav__label\">Identifier</span></a><a class=\"ds-nav__item\"><span class=\"ds-nav__key\">C</span><span class=\"ds-nav__label\">Atlas</span></a><a class=\"ds-nav__item\"><span class=\"ds-nav__key\">D</span><span class=\"ds-nav__label\">Défis</span></a><a class=\"ds-nav__item\"><span class=\"ds-nav__key\">E</span><span class=\"ds-nav__label\">Carnet</span></a></nav>",
+      "css": ".ds-nav { display: grid; grid-template-columns: repeat(5, 1fr); background: #F4F0EB; border-top: 1px solid #1B1A17; } .ds-nav__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px; text-decoration: none; color: #5E554D; border-right: 1px solid #A9978A; } .ds-nav__item:last-child { border-right: none; } .ds-nav__key { font-family: 'Inter Tight', system-ui, sans-serif; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; color: #6B635A; } .ds-nav__label { font-family: 'Inter Tight', system-ui, sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 0.02em; text-transform: uppercase; } .ds-nav__item--active { color: #1B1A17; background: #DCE2BE; } .ds-nav__item--active .ds-nav__key { color: #262E0E; }"
+    },
+    {
+      "name": "Property Scale",
+      "kind": "custom",
+      "refersTo": "cell-button",
+      "description": "Note 1–5 en carrés alignés sur la grille mineure, remplis en encre, avec un bouton « ? ».",
+      "html": "<div class=\"ds-scale\"><span class=\"ds-scale__label\">Fendabilité</span><span class=\"ds-scale__squares\"><i class=\"ds-scale__sq ds-scale__sq--on\"></i><i class=\"ds-scale__sq ds-scale__sq--on\"></i><i class=\"ds-scale__sq ds-scale__sq--on\"></i><i class=\"ds-scale__sq ds-scale__sq--on\"></i><i class=\"ds-scale__sq\"></i></span><button class=\"ds-scale__q\" aria-label=\"Pourquoi ?\">?</button></div>",
+      "css": ".ds-scale { display: flex; align-items: center; gap: 14px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 300; font-size: 15px; color: #1B1A17; } .ds-scale__label { flex: 1 1 auto; } .ds-scale__squares { display: inline-flex; gap: 3px; } .ds-scale__sq { width: 14px; height: 14px; border: 1px solid #1B1A17; } .ds-scale__sq--on { background: #1B1A17; } .ds-scale__q { flex: 0 0 auto; width: 28px; height: 28px; font-family: 'Inter Tight', system-ui, sans-serif; font-weight: 700; font-size: 15px; line-height: 1; color: #1B1A17; background: transparent; border: 1px solid #1B1A17; cursor: pointer; } .ds-scale__q:focus-visible { outline: 2px solid #262E0E; outline-offset: 1px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La planche naturaliste",
+    "overview": "Lichen vit entre deux objets imprimés que tout naturaliste connaît : le carnet de terrain en papier millimétré chaud, où l'on note et déduit à la main, et la planche d'atlas à coordonnées, où le savoir est classé, repéré, définitif. Le système n'imite pas un écran ; il imite une impression sur papier. Rien ne brille, rien ne flotte : l'encre est posée en aplat sur la fibre, les filets font 1 px, et chaque bloc occupe un nombre entier de cellules d'une grille visible. Deux surfaces portent cette dualité et ne se mélangent jamais : le papier beige est la surface de l'action (Accueil, Observer, Identifier, Carnet), la planche blanche à coordonnées est la surface du savoir (Atlas, Fiche, Défis, Registre). L'autorité du système tient à sa retenue absolue : aucune ombre, aucun dégradé, aucun coin arrondi. La personnalité est structurelle — grille, coordonnées, croix d'arpenteur, titres verticaux — et deux couleurs seulement colorent cet univers d'encre : le vert de mousse pour ce qui est validé, le vermillon pour ce qui ne se déduit pas.",
+    "keyCharacteristics": [
+      "Deux surfaces imprimées exclusives : papier d'action (beige), planche de savoir (blanche).",
+      "Tout s'aligne sur une grille visible ; les blocs occupent des cellules entières.",
+      "Aplat d'encre : zéro ombre, zéro arrondi, zéro dégradé, filets de 1 px.",
+      "Système de coordonnées comme identité (A2, B4…), croix de repérage, règles en marge.",
+      "Deux accents seulement : vert de mousse (validé), vermillon (ce qui ne se déduit pas).",
+      "Trois polices à rôles stricts : grotesque serré, mono, display vertical."
+    ],
+    "rules": [
+      { "name": "La règle des deux accents", "body": "En dehors de l'encre et des neutres, un écran ne porte que deux couleurs possibles : le vert de mousse (validé) et le vermillon (indéductible). Jamais une troisième.", "section": "colors" },
+      { "name": "La règle « le vermillon ne se déduit pas »", "body": "Le vermillon n'est jamais décoratif, jamais un accent de marque, jamais un survol. Il n'apparaît que sur le registre « ce qui ne se déduit pas » et sur les actions destructrices. Partout ailleurs, son absence est le message.", "section": "colors" },
+      { "name": "La règle des trois rôles", "body": "Inter Tight ne fait que les titres et étiquettes ; JetBrains Mono ne fait que le texte courant et les champs ; Major Mono Display ne fait que la verticale. Une police ne quitte jamais son rôle.", "section": "typography" },
+      { "name": "La règle des 16 px", "body": "Tout champ de saisie fait au moins 16 px, sinon iOS zoome au focus. Non négociable sur cette PWA mobile.", "section": "typography" },
+      { "name": "La règle de l'aplat imprimé", "body": "Aucune ombre, aucun dégradé, aucune lueur, aucun flou (hors le blur(1px) fonctionnel du contenu verrouillé). Si un élément doit se détacher, il le fait par un filet de 1 px ou par un changement d'aplat, jamais par une ombre.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do garder les deux surfaces séparées : papier beige pour l'action, planche blanche à coordonnées pour le savoir. Ne jamais les mélanger sur un même écran.",
+      "Do aligner chaque bloc sur un nombre entier de cellules et espacer en var(--minor).",
+      "Do border chaque composant d'un filet d'encre de 1 px et garder l'angle vif (rayon 0).",
+      "Do réserver le vert de mousse à « observé / validé / sélectionné » et le focus à un filet mousse foncée de 2 px.",
+      "Do donner à chaque essence sa coordonnée (ex. B2) et l'afficher en petit en haut à gauche de sa tuile.",
+      "Do tenir les trois polices dans leurs rôles et les champs à ≥ 16 px."
+    ],
+    "donts": [
+      "Don't ajouter une ombre, un dégradé, un arrondi, une lueur ou un flou décoratif — l'aplat imprimé est la règle.",
+      "Don't utiliser le vermillon ailleurs que sur le registre « ce qui ne se déduit pas » et les actions destructrices.",
+      "Don't introduire une troisième couleur d'accent : seuls mousse et vermillon colorent l'encre.",
+      "Don't laisser une tuile, une image ou un panneau tomber entre deux cellules de la grille.",
+      "Don't révéler un usage ou une réponse avant la déduction : garder le contenu en Panel locked tant que le raisonnement n'a pas eu lieu.",
+      "Don't reproduire le texte, les noms, les logos ou les images des références visuelles — on n'en reprend que le langage graphique."
+    ]
+  }
+}

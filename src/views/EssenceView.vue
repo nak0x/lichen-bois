@@ -1,6 +1,7 @@
 <template>
   <div v-if="essence" class="fiche">
-    <div class="fiche__col">
+    <Plate class="fiche__plate" :tone="essence.registre ? 'signal' : 'default'" :rows="16">
+      <div class="fiche__col">
       <!-- En-tête : nom, latin/famille/coordonnée. -->
       <header class="fiche__head">
         <RouterLink class="fiche__retour t-label" :to="{ name: 'atlas' }">← Atlas</RouterLink>
@@ -107,9 +108,8 @@
           {{ essence.notesFiabilite }}
         </p>
       </section>
-    </div>
-
-    <VerticalLabel class="fiche__label" :title="essence.nom" subtitle="Atlas" />
+      </div>
+    </Plate>
   </div>
 
   <div v-else class="fiche fiche--absente">
@@ -133,9 +133,9 @@ import { essences, criteres, proprietes } from '@/data'
 import { useCarnetStore } from '@/stores/carnet'
 import { parseCoord } from '@/components/screens/atlas/coord'
 import Panel from '@/components/ui/Panel.vue'
+import Plate from '@/components/ui/Plate.vue'
 import PropertyScale from '@/components/ui/PropertyScale.vue'
 import CellButton from '@/components/ui/CellButton.vue'
-import VerticalLabel from '@/components/ui/VerticalLabel.vue'
 import CoupeTransversale from '@/components/illustrations/CoupeTransversale.vue'
 
 const props = defineProps<{ essenceId: string }>()
@@ -189,16 +189,16 @@ function revelerQuandMeme(): void {
   gap: var(--minor);
 }
 
-.fiche__col {
+/* Surface « planche » (réf. B) : la fiche essence est un écran de savoir. */
+.fiche__plate {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+.fiche__col {
   display: flex;
   flex-direction: column;
   gap: calc(var(--cell) / 2);
-}
-
-.fiche__label {
-  flex: 0 0 auto;
 }
 
 .fiche__retour {
@@ -235,6 +235,8 @@ function revelerQuandMeme(): void {
   margin: 0;
   color: var(--ink-2);
   line-height: 1.55;
+  /* Mesure de lecture confortable (≤ ~70 car.) sur la planche large. */
+  max-width: 68ch;
 }
 
 .fiche__bloc :deep(.coupe) {

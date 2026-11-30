@@ -153,7 +153,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 .demo-presenter__btn {
   min-width: 44px;
-  min-height: 36px;
+  /* Cible ≥ 44 px : viser juste en pleine démo jury. */
+  min-height: 44px;
   padding: 0 10px;
   color: var(--paper);
   border: var(--line) solid var(--paper);

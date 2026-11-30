@@ -1,5 +1,5 @@
 <template>
-  <section class="fiche" role="dialog" :aria-label="`Test : ${test.titre}`">
+  <section class="fiche" role="group" :aria-label="`Test : ${test.titre}`">
     <header class="fiche__tete">
       <div class="fiche__titre-bloc">
         <TestIcon :test="test.id" class="fiche__icone" />
@@ -73,7 +73,8 @@ const pourquoiOuvert = ref(false)
 .fiche {
   display: flex;
   flex-direction: column;
-  gap: var(--cell);
+  /* Dépliée inline : espacement serré (plus une feuille plein écran). */
+  gap: var(--minor);
 }
 
 .fiche__tete {
@@ -97,9 +98,10 @@ const pourquoiOuvert = ref(false)
 
 .fiche__titre {
   font-weight: 800;
-  font-size: var(--fs-h1);
-  letter-spacing: -0.03em;
-  line-height: 0.92;
+  font-size: var(--fs-h2);
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .fiche__fermer {

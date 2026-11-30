@@ -10,50 +10,12 @@
           </p>
         </header>
 
-        <div class="carnet__actions">
-          <CellButton
-            title="Nouveau spécimen"
-            coord="A1"
-            :cols="2"
-            @click="nouveau"
-          />
-          <CellButton
-            title="Exporter"
-            subtitle="JSON"
-            coord="X1"
-            :cols="2"
-            :disabled="vide"
-            @click="exporter"
-          />
-          <CellButton
-            title="Importer"
-            subtitle="JSON"
-            coord="I1"
-            :cols="2"
-            @click="declencherImport"
-          />
-          <CellButton
-            title="Tout effacer"
-            coord="R"
-            :cols="2"
-            signal
-            :disabled="vide"
-            @click="demandeEffacer = true"
-          />
-          <input
-            ref="champImport"
-            class="visually-hidden"
-            type="file"
-            accept="application/json,.json"
-            @change="onImport"
-          />
-        </div>
-
         <p v-if="messageImport" class="carnet__flash t-mono">{{ messageImport }}</p>
 
         <section v-if="vide" class="carnet__vide">
           <p class="t-mono">
-            Ton carnet est vide. Crée un spécimen pour commencer à observer.
+            Ton carnet est vide. Crée ton premier spécimen avec le bouton
+            « Nouveau spécimen » en bas.
           </p>
         </section>
 
@@ -62,9 +24,52 @@
             <SpecimenCarte :specimen="s" />
           </li>
         </ul>
+
+        <!-- Outils secondaires : sauvegarde / restauration / purge.
+             Destructif « Tout effacer » écarté à droite pour éviter le mis-tap. -->
+        <section class="carnet__outils" aria-label="Gérer le carnet">
+          <button
+            type="button"
+            class="carnet__outil t-label"
+            :disabled="vide"
+            @click="exporter"
+          >
+            Exporter
+          </button>
+          <button type="button" class="carnet__outil t-label" @click="declencherImport">
+            Importer
+          </button>
+          <button
+            type="button"
+            class="carnet__outil carnet__outil--effacer t-label"
+            :disabled="vide"
+            @click="demandeEffacer = true"
+          >
+            Tout effacer
+          </button>
+          <input
+            ref="champImport"
+            class="visually-hidden"
+            type="file"
+            accept="application/json,.json"
+            @change="onImport"
+          />
+        </section>
       </div>
 
       <VerticalLabel class="carnet__vlabel" title="CARNET" subtitle="spécimens" />
+    </div>
+
+    <!-- Action primaire dans la zone du pouce : toujours à portée, quel que soit
+         le défilement de la liste. -->
+    <div class="carnet__cta">
+      <CellButton
+        title="Nouveau spécimen"
+        subtitle="Observer un bois"
+        coord="A1"
+        :cols="2"
+        @click="nouveau"
+      />
     </div>
 
     <ConfirmationSignal
@@ -81,9 +86,10 @@
 <script setup lang="ts">
 /**
  * CarnetView — liste des spécimens du carnet (§8.8).
- * Illustration/photo + nom + identification + date + nb défis. Actions :
- * Nouveau spécimen, Exporter (JSON), Importer, Tout effacer (vermillon,
- * confirmation). Appelle initialiser() au montage.
+ * Illustration/photo + nom + identification + date + nb défis. Action primaire
+ * « Nouveau spécimen » collée en bas (zone du pouce). Outils secondaires :
+ * Exporter (JSON), Importer, Tout effacer (vermillon, confirmation, écarté).
+ * Appelle initialiser() au montage.
  */
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -158,6 +164,8 @@ async function confirmerEffacer() {
 <style scoped>
 .carnet {
   min-height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .carnet__corps {
@@ -165,6 +173,7 @@ async function confirmerEffacer() {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
+  flex: 0 0 auto;
 }
 
 /* Colonne principale : tous les blocs empilés verticalement. */
@@ -195,13 +204,6 @@ async function confirmerEffacer() {
   color: var(--ink-2);
 }
 
-.carnet__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--minor);
-  margin-bottom: var(--cell);
-}
-
 .carnet__flash {
   margin-bottom: var(--minor);
   color: var(--moss-ink);
@@ -220,5 +222,61 @@ async function confirmerEffacer() {
   display: flex;
   flex-direction: column;
   gap: var(--minor);
+}
+
+/* Outils secondaires. */
+.carnet__outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--minor);
+  margin-top: var(--cell);
+  padding-top: var(--minor);
+  border-top: var(--line) solid var(--grid-major);
+}
+
+.carnet__outil {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--minor);
+  color: var(--ink);
+  background: transparent;
+  border: var(--line) solid var(--ink);
+  cursor: pointer;
+}
+
+.carnet__outil:disabled {
+  color: var(--ink-3);
+  border-color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+/* Destructif : vermillon réservé, et écarté des deux autres. */
+.carnet__outil--effacer {
+  margin-left: auto;
+  color: var(--signal);
+  border-color: var(--signal);
+}
+
+.carnet__outil--effacer:disabled {
+  color: var(--ink-3);
+  border-color: var(--ink-3);
+}
+
+/* Action primaire collée en bas, au-dessus de la navigation (zone du pouce). */
+.carnet__cta {
+  position: sticky;
+  bottom: calc(72px + var(--safe-bottom));
+  z-index: 5;
+  /* Pousse le CTA en bas quand le contenu est court (pas de chevauchement),
+     reste collé au-dessus de la nav quand la liste défile. */
+  margin-top: auto;
+  padding-top: var(--minor);
+  background: var(--paper);
+}
+
+.carnet__cta :deep(.cell-btn) {
+  background: var(--paper-raised);
 }
 </style>
