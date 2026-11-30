@@ -5,20 +5,25 @@
       <slot name="head-extra" />
     </header>
 
-    <!-- Variante locked : contenu masqué par une révélation figée + message. -->
+    <!-- Variante locked : contenu masqué par une révélation figée + message.
+         Le message est en flux (il définit la hauteur) ; le voile flouté est
+         posé en absolu derrière, pour qu'un message long ne déborde jamais
+         sur le titre au-dessus. -->
     <div v-if="variant === 'locked'" class="panel__locked">
-      <GridReveal
-        class="panel__veil"
-        :cols="6"
-        :rows="4"
-        :play="false"
-        :cover="'var(--plate)'"
-        :mask="veilMask"
-      >
-        <div class="panel__hidden" aria-hidden="true">
-          <slot />
-        </div>
-      </GridReveal>
+      <div class="panel__veil-layer" aria-hidden="true">
+        <GridReveal
+          class="panel__veil"
+          :cols="6"
+          :rows="4"
+          :play="false"
+          :cover="'var(--plate)'"
+          :mask="veilMask"
+        >
+          <div class="panel__hidden">
+            <slot />
+          </div>
+        </GridReveal>
+      </div>
       <div class="panel__message">
         <p v-if="message" class="panel__msg-text t-mono">{{ message }}</p>
         <slot name="locked-actions" />
@@ -128,6 +133,14 @@ const veilMask = computed<Cell[]>(() => {
   position: relative;
 }
 
+/* Voile flouté : posé derrière le message, borné à la hauteur du panneau. */
+.panel__veil-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .panel__veil {
   pointer-events: none;
 }
@@ -136,15 +149,16 @@ const veilMask = computed<Cell[]>(() => {
   filter: blur(1px);
 }
 
+/* Message en flux : il fixe la hauteur du panneau (jamais de débordement). */
 .panel__message {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--minor);
-  padding: var(--minor);
+  padding: var(--cell) var(--minor);
   text-align: center;
 }
 

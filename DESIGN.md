@@ -251,6 +251,22 @@ de **règles de coordonnées** (chiffres 1…N en haut/bas, lettres A… à gauc
 Hauteur de gabarit : `100dvh`, avec respect des **safe areas iOS** (`env(safe-area-inset-*)`)
 en haut, bas, gauche et droite. La navigation basse réserve `--safe-bottom`.
 
+### Named Rules
+**La règle du zéro scroll horizontal.** Une page ne défile **jamais** horizontalement (hors
+conteneur à défilement latéral explicite et borné, comme la grille Atlas en `overflow-x: auto`).
+Un débordement de la largeur du viewport casse l'usage à une main et est traité comme un bug
+bloquant. Test concret : `document.documentElement.scrollWidth` ≤ `clientWidth` sur chaque route,
+à 320 px comme à 390 px.
+
+**La règle de la planche contenue.** Toute surface qui pose une `Plate` (réf. B) **recalcule un
+`--cell` local** pour que la planche entière — grille *et* règles de coordonnées — tienne dans
+la largeur, sinon les `N` graduations à `--cell` chacune débordent. La formule est
+`--cell: calc((min(100vw, 1280px) − 2·var(--margin)) / (cols + 1))` : le `+1` réserve la place
+des règles (`ruler-pad = --cell/2` de chaque côté). Atlas (`cols 6` → `/7`), Registre et les
+fiches Essence/Défi (`cols 12` → `/13`) suivent cette règle. Le filet qui déborde se corrige **à
+la source** (recalcul du `--cell` ou réduction des colonnes), jamais avec un `overflow-x: hidden`
+global qui masquerait le défaut et casserait les éléments `position: sticky`.
+
 ## Elevation & Depth
 
 **Aucune ombre. Aucune élévation.** Le système est strictement plat — c'est une impression, pas
@@ -355,6 +371,10 @@ Encadré à quatre variantes qui porte la sémantique du système :
 - **Do** donner à chaque essence sa **coordonnée** (ex. `B2`) et l'afficher en petit en haut à
   gauche de sa tuile.
 - **Do** tenir les trois polices dans leurs rôles et les champs à **≥ 16 px**.
+- **Do** recalculer un **`--cell` local** sur toute surface qui pose une `Plate` (règle de la
+  planche contenue) : `/(cols + 1)`, pour que règles comprises la planche tienne dans la largeur.
+- **Do** vérifier à chaque écran qu'**aucune page ne défile horizontalement** (`scrollWidth` ≤
+  `clientWidth`) à 320 px comme à 390 px.
 
 ### Don't:
 - **Don't** ajouter une **ombre, un dégradé, un arrondi, une lueur ou un flou** décoratif —
@@ -369,3 +389,7 @@ Encadré à quatre variantes qui porte la sémantique du système :
   `Panel locked` tant que le raisonnement n'a pas eu lieu.
 - **Don't** reproduire le **texte, les noms, les logos ou les images** des références visuelles —
   on n'en reprend que le langage graphique.
+- **Don't** poser une `Plate` avec le `cols` par défaut (12) **sans recalculer `--cell`** : les
+  règles de coordonnées déborderaient et créeraient un **scroll horizontal** sur mobile.
+- **Don't** régler un débordement horizontal avec un **`overflow-x: hidden` global** : corriger
+  la cause (recalcul `--cell` ou colonnes), sinon on masque le bug et on casse le `sticky`.

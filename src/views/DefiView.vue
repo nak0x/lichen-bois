@@ -410,6 +410,12 @@ watch(
 </script>
 
 <style scoped>
+/* La planche fait 12 colonnes (défaut de Plate) + règles : on recalcule un
+   --cell local pour qu'elle tienne dans la largeur, sans scroll horizontal. */
+.defi {
+  --cell: calc((min(100vw, 1280px) - 2 * var(--margin)) / 13);
+}
+
 /* Surface « planche » (réf. B) : le défi est un écran de déduction/savoir. */
 .defi__plate {
   width: 100%;

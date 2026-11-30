@@ -113,7 +113,9 @@
       { "name": "La règle « le vermillon ne se déduit pas »", "body": "Le vermillon n'est jamais décoratif, jamais un accent de marque, jamais un survol. Il n'apparaît que sur le registre « ce qui ne se déduit pas » et sur les actions destructrices. Partout ailleurs, son absence est le message.", "section": "colors" },
       { "name": "La règle des trois rôles", "body": "Inter Tight ne fait que les titres et étiquettes ; JetBrains Mono ne fait que le texte courant et les champs ; Major Mono Display ne fait que la verticale. Une police ne quitte jamais son rôle.", "section": "typography" },
       { "name": "La règle des 16 px", "body": "Tout champ de saisie fait au moins 16 px, sinon iOS zoome au focus. Non négociable sur cette PWA mobile.", "section": "typography" },
-      { "name": "La règle de l'aplat imprimé", "body": "Aucune ombre, aucun dégradé, aucune lueur, aucun flou (hors le blur(1px) fonctionnel du contenu verrouillé). Si un élément doit se détacher, il le fait par un filet de 1 px ou par un changement d'aplat, jamais par une ombre.", "section": "elevation" }
+      { "name": "La règle de l'aplat imprimé", "body": "Aucune ombre, aucun dégradé, aucune lueur, aucun flou (hors le blur(1px) fonctionnel du contenu verrouillé). Si un élément doit se détacher, il le fait par un filet de 1 px ou par un changement d'aplat, jamais par une ombre.", "section": "elevation" },
+      { "name": "La règle du zéro scroll horizontal", "body": "Une page ne défile jamais horizontalement (hors conteneur à défilement latéral explicite et borné, comme la grille Atlas). Un débordement de la largeur du viewport casse l'usage à une main et est traité comme un bug bloquant. Test : document.documentElement.scrollWidth ≤ clientWidth sur chaque route, à 320 px comme à 390 px.", "section": "layout" },
+      { "name": "La règle de la planche contenue", "body": "Toute surface qui pose une Plate recalcule un --cell local pour que la planche entière — grille et règles de coordonnées — tienne dans la largeur : --cell: calc((min(100vw, 1280px) − 2·var(--margin)) / (cols + 1)), le +1 réservant la place des règles. Atlas (cols 6 → /7), Registre et les fiches Essence/Défi (cols 12 → /13) suivent cette règle. On corrige à la source, jamais avec un overflow-x: hidden global.", "section": "layout" }
     ],
     "dos": [
       "Do garder les deux surfaces séparées : papier beige pour l'action, planche blanche à coordonnées pour le savoir. Ne jamais les mélanger sur un même écran.",
@@ -121,7 +123,9 @@
       "Do border chaque composant d'un filet d'encre de 1 px et garder l'angle vif (rayon 0).",
       "Do réserver le vert de mousse à « observé / validé / sélectionné » et le focus à un filet mousse foncée de 2 px.",
       "Do donner à chaque essence sa coordonnée (ex. B2) et l'afficher en petit en haut à gauche de sa tuile.",
-      "Do tenir les trois polices dans leurs rôles et les champs à ≥ 16 px."
+      "Do tenir les trois polices dans leurs rôles et les champs à ≥ 16 px.",
+      "Do recalculer un --cell local sur toute surface qui pose une Plate (règle de la planche contenue) : /(cols + 1), pour que règles comprises la planche tienne dans la largeur.",
+      "Do vérifier à chaque écran qu'aucune page ne défile horizontalement (scrollWidth ≤ clientWidth) à 320 px comme à 390 px."
     ],
     "donts": [
       "Don't ajouter une ombre, un dégradé, un arrondi, une lueur ou un flou décoratif — l'aplat imprimé est la règle.",
@@ -129,7 +133,9 @@
       "Don't introduire une troisième couleur d'accent : seuls mousse et vermillon colorent l'encre.",
       "Don't laisser une tuile, une image ou un panneau tomber entre deux cellules de la grille.",
       "Don't révéler un usage ou une réponse avant la déduction : garder le contenu en Panel locked tant que le raisonnement n'a pas eu lieu.",
-      "Don't reproduire le texte, les noms, les logos ou les images des références visuelles — on n'en reprend que le langage graphique."
+      "Don't reproduire le texte, les noms, les logos ou les images des références visuelles — on n'en reprend que le langage graphique.",
+      "Don't poser une Plate avec le cols par défaut (12) sans recalculer --cell : les règles de coordonnées déborderaient et créeraient un scroll horizontal sur mobile.",
+      "Don't régler un débordement horizontal avec un overflow-x: hidden global : corriger la cause (recalcul --cell ou colonnes), sinon on masque le bug et on casse le sticky."
     ]
   }
 }

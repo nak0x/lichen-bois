@@ -187,6 +187,10 @@ function revelerQuandMeme(): void {
 .fiche {
   display: flex;
   gap: var(--minor);
+  /* La planche fait 12 colonnes (défaut de Plate) + règles : on recalcule un
+     --cell local pour que tout (grille, règles, coupe) tienne dans la largeur,
+     sans scroll horizontal sur mobile. */
+  --cell: calc((min(100vw, 1280px) - 2 * var(--margin)) / 13);
 }
 
 /* Surface « planche » (réf. B) : la fiche essence est un écran de savoir. */

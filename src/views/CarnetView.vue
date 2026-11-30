@@ -273,7 +273,9 @@ async function confirmerEffacer() {
      reste collé au-dessus de la nav quand la liste défile. */
   margin-top: auto;
   padding-top: var(--minor);
-  background: var(--paper);
+  /* background: var(--paper); */
+	display: flex;
+	justify-content: flex-end;
 }
 
 .carnet__cta :deep(.cell-btn) {
