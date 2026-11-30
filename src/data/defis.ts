@@ -14,6 +14,19 @@ export const defis: Defi[] = [
     revelation: 'Le frêne est le bois de manche classique en Europe : tenace, un peu élastique, et il se fend en pièces au fil droit. Le noisetier peut faire un petit manche léger, pas un manche de hache.',
   },
   {
+    id: 'bol',
+    titre: 'Un bol pour manger',
+    besoin: 'Un bol se creuse dans la masse sans éclater, tient l\'usage de tous les jours, et reste sain au contact des aliments.',
+    exigences: [
+      { propriete: 'tenacite', min: 4, poids: 3, enClair: 'se creuser sans éclater ni craquer' },
+      { propriete: 'durete', min: 3, poids: 2, enClair: 'une surface qui tient la cuillère et l\'usage' },
+      { propriete: 'travail', min: 3, poids: 1, enClair: 'se tailler et se creuser au couteau ou à la gouge' },
+    ],
+    attendus: ['frene'],
+    revelation: 'Le frêne est tenace et assez dur : il se creuse sans éclater et tient l\'usage. C\'est une essence autorisée au contact alimentaire en France. Mais son bois est poreux et se fend facilement dans le fil : huile-le, et laisse-le sécher lentement pour qu\'il ne craque pas. Un bois fermé comme l\'érable ou l\'olivier dure plus longtemps pour un contenant qui reçoit de l\'eau.',
+    securite: 'Vérifie toujours l\'essence avant de manger dedans : certains bois magnifiques à creuser, comme le buis, sont toxiques — c\'est dans le registre.',
+  },
+  {
     id: 'arc-simple',
     titre: 'Un arc simple',
     besoin: 'Un arc plie fortement sans rompre, et rend la force à la flèche.',

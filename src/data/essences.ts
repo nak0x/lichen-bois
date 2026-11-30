@@ -29,6 +29,7 @@ export const essences: Essence[] = [
       'Skis, raquettes et avirons anciens',
       'Échelles',
       'Pièces cintrées à la vapeur, comme les dossiers de chaises',
+      'Ustensiles et contenants au contact alimentaire — essence autorisée en France, mais bois poreux : à huiler et à réserver au sec',
       'Bois de chauffage réputé',
     ],
     recolte: 'Le frêne est aujourd\'hui frappé par la chalarose, une maladie qui fait dépérir beaucoup d\'arbres en Europe. Travaille de préférence du bois déjà abattu ou tombé, et ne blesse pas un arbre sain. Un frêne malade ou mort sur pied peut perdre des branches sans prévenir : ne reste pas dessous, surtout par vent.',

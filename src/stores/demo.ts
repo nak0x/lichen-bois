@@ -30,15 +30,18 @@ export interface SpecimenDemo {
   mesures?: Mesures
 }
 
-// Données de scénario (section 7.7)
+// Données de scénario (section 7.7) — parcours de soutenance : un seul spécimen
+// physique, la section de frêne (510 g). Les contrastes pin / forsythia (qui
+// exigeaient d'autres morceaux de bois en main) sont retirés ; l'arc pédagogique
+// tient en 7 étapes.
+// Section ronde de frêne : Ø 12 cm (longueur = largeur) × 5,1 cm = 734 cm³ ;
+// 510 g → densité 0,69 (lourd). Boîte englobante : l'app calcule la densité sur L×l×e.
 export const SPECIMENS_DEMO: SpecimenDemo[] = [
   {
     id: 'demo-frene',
-    nom: 'Tronc n°1',
-    mesures: { longueur: 35, largeur: 1.2, epaisseur: 1.2, masse: 35 },
+    nom: 'Section n°1',
+    mesures: { longueur: 12, largeur: 12, epaisseur: 5.1, masse: 510 },
   },
-  { id: 'demo-pin', nom: 'Latte n°2' },
-  { id: 'demo-forsythia', nom: 'Tige n°3' },
 ]
 
 export const ETAPES_DEMO: EtapeDemo[] = [
@@ -48,29 +51,24 @@ export const ETAPES_DEMO: EtapeDemo[] = [
     texte: 'Comprendre avant de faire. Le numérique avant et après la sortie, jamais à sa place.',
   },
   {
-    id: 'specimen',
-    route: '/observer/demo-frene',
-    texte: "Un tronc posé sur la table. On ne sait pas encore ce que c'est.",
-  },
-  {
     id: 'densite',
     route: '/observer/demo-frene?test=soupeser',
-    texte: 'On mesure, on pèse : 0,69. Lourd.',
+    texte: "Une section posée sur la table — on ne sait pas encore ce que c'est. On la soupèse, on mesure : densité 0,69. Lourd.",
     injecte: {
-      mesures: { longueur: 35, largeur: 1.2, epaisseur: 1.2, masse: 35 },
+      mesures: { longueur: 12, largeur: 12, epaisseur: 5.1, masse: 510 },
       answers: { masse: 'lourd' },
     },
   },
   {
     id: 'coupe',
     route: '/observer/demo-frene?test=coupe',
-    texte: 'À la loupe : un anneau de gros pores au début de chaque cerne.',
+    texte: 'À la loupe : un anneau de gros pores au début de chaque cerne. Pas de résine.',
     injecte: { answers: { resine: 'non', coupe: 'pores-zone' } },
   },
   {
     id: 'identifier',
     route: '/identifier/demo-frene',
-    texte: "Il reste deux candidats. L'app propose le test qui les départage : la moelle.",
+    texte: "Il reste deux candidats. L'app ne tranche pas : elle propose le test qui les départage — la moelle.",
     injecte: {},
   },
   {
@@ -88,42 +86,10 @@ export const ETAPES_DEMO: EtapeDemo[] = [
     texte: "Pourquoi le frêne est tenace : la coupe l'explique. Les usages restent cachés.",
   },
   {
-    id: 'defi-manche',
-    route: '/defis/manche-hache?specimen=demo-frene',
-    texte: "Le défi : un manche de hache. Le jeune choisit, justifie, puis l'app révèle.",
-    injecte: { defi: { essenceId: 'frene', cites: ['tenacite', 'fendabilite'] } },
-  },
-  {
-    id: 'pin',
-    route: '/identifier/demo-pin',
-    texte: 'Contraste : odeur de résine. Un seul candidat.',
-    injecte: { answers: { resine: 'oui' }, identification: 'pin-sylvestre' },
-  },
-  {
-    id: 'pin-arc',
-    route: '/defis/arc-simple?specimen=demo-pin',
-    texte: "Le pin pour un arc ? La latte a cassé : l'élasticité manque.",
-    injecte: {
-      resultatsTests: { flexion: 'casse-net' },
-      defi: { essenceId: 'pin-sylvestre', cites: ['elasticite'] },
-    },
-  },
-  {
-    id: 'forsythia',
-    route: '/identifier/demo-forsythia',
-    texte: 'Une tige de jardin : moelle large et cloisonnée.',
-    injecte: { answers: { moelle: 'large-creuse' }, identification: 'forsythia' },
-  },
-  {
-    id: 'if',
-    route: '/defis/arc-simple?essence=if',
-    texte: "Le meilleur bois d'arc… et ce que l'observation ne dit pas.",
-    injecte: { defi: { essenceId: 'if', cites: ['elasticite', 'tenacite'] } },
-  },
-  {
-    id: 'cloture',
-    route: '/?demo=cloture',
-    texte: "Ce qui se rattrape se déduit. Ce qui ne se rattrape pas s'apprend.",
+    id: 'defi-bol',
+    route: '/defis/bol?specimen=demo-frene',
+    texte: "Le défi : un bol pour manger. Le jeune choisit, justifie, puis l'app révèle.",
+    injecte: { defi: { essenceId: 'frene', cites: ['tenacite', 'durete'] } },
   },
 ]
 

@@ -33,11 +33,13 @@ export interface Demo {
   etapes: Etape[]
 }
 
+// Parcours de soutenance : un seul spécimen physique, la section de frêne (~600 g).
+// Les contrastes pin / forsythia (qui exigeaient d'autres morceaux de bois en main)
+// sont retirés ; l'arc pédagogique complet tient en 9 étapes.
+// Section de frêne : 24 × 8 × 4,5 cm = 864 cm³ ; 600 g → densité 0,69 (lourd).
 export const demo: Demo = {
   specimens: [
-    { id: 'demo-frene', nom: 'Tronc n°1', mesures: { longueur: 35, largeur: 1.2, epaisseur: 1.2, masse: 35 } },
-    { id: 'demo-pin', nom: 'Latte n°2' },
-    { id: 'demo-forsythia', nom: 'Tige n°3' },
+    { id: 'demo-frene', nom: 'Section n°1', mesures: { longueur: 24, largeur: 8, epaisseur: 4.5, masse: 600 } },
   ],
   etapes: [
     {
@@ -46,26 +48,21 @@ export const demo: Demo = {
       texte: 'Comprendre avant de faire. Le numérique avant et après la sortie, jamais à sa place.',
     },
     {
-      id: 'specimen',
-      route: '/observer/demo-frene',
-      texte: 'Un tronc posé sur la table. On ne sait pas encore ce que c\'est.',
-    },
-    {
       id: 'densite',
       route: '/observer/demo-frene?test=soupeser',
-      texte: 'On mesure, on pèse : 0,69. Lourd.',
+      texte: 'Une section posée sur la table — on ne sait pas encore ce que c\'est. On la soupèse, on mesure : densité 0,69. Lourd.',
       injecte: { mesures: true, answers: { masse: 'lourd' } },
     },
     {
       id: 'coupe',
       route: '/observer/demo-frene?test=coupe',
-      texte: 'À la loupe : un anneau de gros pores au début de chaque cerne.',
+      texte: 'À la loupe : un anneau de gros pores au début de chaque cerne. Pas de résine.',
       injecte: { answers: { resine: 'non', coupe: 'pores-zone' } },
     },
     {
       id: 'identifier',
       route: '/identifier/demo-frene',
-      texte: 'Il reste deux candidats. L\'app propose le test qui les départage : la moelle.',
+      texte: 'Il reste deux candidats. L\'app ne tranche pas : elle propose le test qui les départage — la moelle.',
       injecte: {},
     },
     {
@@ -86,30 +83,9 @@ export const demo: Demo = {
       injecte: { defi: { essenceId: 'frene', cites: ['tenacite', 'fendabilite'] } },
     },
     {
-      id: 'pin',
-      route: '/identifier/demo-pin',
-      texte: 'Contraste : odeur de résine. Un seul candidat.',
-      injecte: { answers: { resine: 'oui' }, identification: 'pin-sylvestre' },
-    },
-    {
-      id: 'pin-arc',
-      route: '/defis/arc-simple?specimen=demo-pin',
-      texte: 'Le pin pour un arc ? La latte a cassé : l\'élasticité manque.',
-      injecte: {
-        resultatsTests: { flexion: 'casse-net' },
-        defi: { essenceId: 'pin-sylvestre', cites: ['elasticite'] },
-      },
-    },
-    {
-      id: 'forsythia',
-      route: '/identifier/demo-forsythia',
-      texte: 'Une tige de jardin : moelle large et cloisonnée.',
-      injecte: { answers: { moelle: 'large-creuse' }, identification: 'forsythia' },
-    },
-    {
       id: 'if',
       route: '/defis/arc-simple?essence=if',
-      texte: 'Le meilleur bois d\'arc… et ce que l\'observation ne dit pas.',
+      texte: 'Et pour un ustensile ou un arc ? L\'if est parfait… et toxique. Rien dans le bois ne le dit : ça ne se déduit pas, ça s\'apprend.',
       injecte: { defi: { essenceId: 'if', cites: ['elasticite', 'tenacite'] } },
     },
     {
