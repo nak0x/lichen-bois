@@ -69,12 +69,17 @@ defineEmits<{ confirmer: []; annuler: [] }>()
 .confirm__actions {
   display: flex;
   gap: var(--minor);
-  justify-content: flex-end;
 }
 
 .confirm__btn {
+  /* Deux boutons à parts égales : ils ne débordent jamais du panneau. */
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
-  padding: 0 var(--cell);
+  padding: 0 var(--minor);
   border: var(--line) solid var(--ink);
   background: var(--paper);
 }

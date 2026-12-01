@@ -1,7 +1,6 @@
 <template>
   <GridPaper class="observer">
     <Crosshairs :cells="croix" />
-    <VerticalLabel class="observer__vlabel" title="OBSERVER" />
 
     <header class="observer__tete">
       <span class="observer__coord t-label">Spécimen</span>
@@ -30,8 +29,7 @@
       />
     </section>
 
-    <!-- Observation : les tuiles de test se déplient sur place (pas de prise
-         plein écran) pour garder l'œil sur le bois et la grille visible. -->
+    <!-- Observation : chaque test s'ouvre dans une modale plein écran. -->
     <template v-else-if="specimen">
       <section v-for="g in groupes" :key="g.titre" class="observer__groupe">
         <h2 class="observer__groupe-titre">{{ g.titre }}</h2>
@@ -41,21 +39,36 @@
             :key="t.id"
             :title="t.titre"
             :subtitle="etatTest(t)"
-            :active="estFait(t) || ouvertId === t.id"
-            :aria-expanded="ouvertId === t.id"
-            aria-controls="observer-fiche"
+            :active="estFait(t)"
+            :aria-haspopup="'dialog'"
             @click="basculerFiche(t.id)"
           />
         </div>
+      </section>
 
-        <!-- Fiche dépliée sous le groupe qui contient le test ouvert. -->
-        <TestFiche
-          v-if="testActif && g.tests.some((t) => t.id === ouvertId)"
-          id="observer-fiche"
-          :test="testActif"
-          class="observer__fiche"
-          @fermer="fermerFiche"
-        >
+      <!-- Vers l'identification. -->
+      <CellButton
+        class="observer__suite"
+        title="Identifier ce spécimen →"
+        :cols="2"
+        :to="`/identifier/${specimen.id}`"
+      />
+    </template>
+
+    <!-- Fiche de test : modale plein écran, 2 rem de marge tout autour. -->
+    <div
+      v-if="testActif"
+      ref="modalEl"
+      class="observer__modal"
+      role="dialog"
+      aria-modal="true"
+      tabindex="-1"
+      :aria-label="`Test : ${testActif.titre}`"
+      @keydown.esc="fermerFiche"
+    >
+      <div class="observer__scrim" @click="fermerFiche" />
+      <div class="observer__modal-panel">
+        <TestFiche :test="testActif" @fermer="fermerFiche">
           <template #observer>
             <SoupeserFiche
               v-if="testActif.id === 'soupeser'"
@@ -93,31 +106,22 @@
             </template>
           </template>
         </TestFiche>
-      </section>
-
-      <!-- Vers l'identification. -->
-      <CellButton
-        class="observer__suite"
-        title="Identifier ce spécimen →"
-        :cols="2"
-        :to="`/identifier/${specimen.id}`"
-      />
-    </template>
+      </div>
+    </div>
   </GridPaper>
 </template>
 
 <script setup lang="ts">
 /**
  * Observer (§8.2) — papier. Deux groupes de tuiles (pour identifier / pour
- * comprendre). La fiche de test se déplie **inline** sous son groupe (plus de
- * prise plein écran) : l'élan n'est pas cassé, la grille reste visible.
+ * comprendre). La fiche de test s'ouvre dans une **modale plein écran**
+ * (2 rem de marge tout autour), avec fermeture au scrim ou à Échap.
  * Un lien profond `?test=<id>` (depuis Identifier) ouvre le test correspondant.
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import GridPaper from '@/components/ui/GridPaper.vue'
 import Crosshairs from '@/components/ui/Crosshairs.vue'
-import VerticalLabel from '@/components/ui/VerticalLabel.vue'
 import CellButton from '@/components/ui/CellButton.vue'
 import ChoiceCells from '@/components/ui/ChoiceCells.vue'
 import TestFiche from '@/components/screens/observer/TestFiche.vue'
@@ -180,13 +184,22 @@ const criteresDuTest = computed(() => {
     .filter((c): c is NonNullable<typeof c> => !!c)
 })
 
+const modalEl = ref<HTMLElement | null>(null)
+
 function basculerFiche(id: TestId): void {
-  ouvertId.value = ouvertId.value === id ? null : id
+  ouvertId.value = id
 }
 
 function fermerFiche(): void {
   ouvertId.value = null
 }
+
+// À l'ouverture, on déplace le focus dans la modale (fermeture à Échap possible).
+watch(ouvertId, async (v) => {
+  if (!v) return
+  await nextTick()
+  modalEl.value?.focus()
+})
 
 async function creerEtObserver(): Promise<void> {
   const id = await carnet.creer('Spécimen sans nom')
@@ -254,13 +267,6 @@ async function onRenommer(e: Event): Promise<void> {
   min-height: 100%;
   padding-top: var(--cell);
   padding-bottom: var(--cell);
-  padding-right: calc(1.5 * var(--fs-vertical));
-}
-
-.observer__vlabel {
-  position: absolute;
-  top: var(--cell);
-  right: 0;
 }
 
 .observer__tete {
@@ -324,14 +330,6 @@ async function onRenommer(e: Event): Promise<void> {
   gap: var(--minor);
 }
 
-/* Fiche dépliée inline : panneau bordé, calé sous les tuiles de son groupe. */
-.observer__fiche {
-  margin-top: var(--minor);
-  padding: var(--minor);
-  background: var(--paper-raised);
-  border: var(--line) solid var(--ink);
-}
-
 .observer__suite {
   margin-top: var(--minor);
 }
@@ -347,9 +345,48 @@ async function onRenommer(e: Event): Promise<void> {
   color: var(--ink);
 }
 
+/* Modale plein écran : 2 rem de marge tout autour de l'écran. */
+.observer__modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  padding: 2rem;
+  padding-top: calc(2rem + var(--safe-top));
+  padding-bottom: calc(2rem + var(--safe-bottom));
+}
+
+.observer__modal:focus {
+  outline: none;
+}
+
+.observer__scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.observer__modal-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: var(--minor);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--ink);
+}
+
 @media (min-width: 900px) {
   .observer__tuiles {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .observer__modal-panel {
+    max-width: calc(8 * var(--cell));
+    margin: 0 auto;
   }
 }
 </style>

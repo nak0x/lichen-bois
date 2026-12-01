@@ -1,6 +1,6 @@
 <template>
   <GridPaper class="specimen">
-    <AppShell :label="specimen ? specimen.nom.toUpperCase() : 'SPÉCIMEN'" sublabel="fiche">
+    <div class="specimen__inner">
       <template v-if="specimen">
         <header class="specimen__entete">
           <RouterLink class="specimen__retour t-label" to="/carnet">← Carnet</RouterLink>
@@ -122,7 +122,7 @@
         Ce spécimen n'existe pas ou a été supprimé.
         <RouterLink to="/carnet">Retour au carnet</RouterLink>
       </p>
-    </AppShell>
+    </div>
 
     <ConfirmationSignal
       v-if="demandeSuppr"
@@ -144,7 +144,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import GridPaper from '@/components/ui/GridPaper.vue'
-import AppShell from '@/components/ui/AppShell.vue'
 import CellButton from '@/components/ui/CellButton.vue'
 import CoupeTransversale from '@/components/illustrations/CoupeTransversale.vue'
 import PhotoGalerie from '@/components/screens/carnet/PhotoGalerie.vue'

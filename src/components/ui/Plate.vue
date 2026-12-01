@@ -63,8 +63,10 @@ const rows = computed(() => props.rows)
   background-position: 0 0;
 }
 
+/* Grille vermillon très discrète : le filet rouge ne doit pas traverser le texte
+   et nuire à la lisibilité (le registre reste un écran qu'on lit, pas qu'on scanne). */
 .plate--signal .plate__grid {
-  opacity: 0.6;
+  opacity: 0.18;
 }
 
 .plate__content {
