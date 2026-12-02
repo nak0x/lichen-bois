@@ -138,11 +138,6 @@ const carnet = useCarnetStore()
 
 onMounted(() => {
   void carnet.initialiser()
-  // Ouverture directe d'un test via ?test=<id> (lien « Faire ce test » d'Identifier).
-  const q = route.query.test
-  if (typeof q === 'string' && tests.some((t) => t.id === q)) {
-    ouvertId.value = q as TestId
-  }
 })
 
 const croix: Cell[] = [
@@ -185,6 +180,17 @@ const criteresDuTest = computed(() => {
 })
 
 const modalEl = ref<HTMLElement | null>(null)
+
+// La modale suit le paramètre `?test=<id>` : ouverture directe depuis Identifier
+// (« Faire ce test »), et pilotage pas-à-pas en mode démo (ouvrir / changer /
+// fermer la modale au fil des étapes). Un clic sur une tuile reste géré en local.
+watch(
+  () => route.query.test,
+  (q) => {
+    ouvertId.value = typeof q === 'string' && tests.some((t) => t.id === q) ? (q as TestId) : null
+  },
+  { immediate: true },
+)
 
 function basculerFiche(id: TestId): void {
   ouvertId.value = id

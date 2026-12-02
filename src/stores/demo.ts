@@ -5,6 +5,8 @@ import { useCarnetStore } from '@/stores/carnet'
 
 /** Données injectées à une étape de démonstration. */
 export interface InjecteEtape {
+  /** Renomme le spécimen (étape « nom rempli »). */
+  nom?: string
   mesures?: true | Mesures
   answers?: Answers
   identification?: EssenceId
@@ -12,6 +14,8 @@ export interface InjecteEtape {
   defi?: {
     essenceId: EssenceId
     cites: ProprieteId[]
+    /** Sous-étape du défi à afficher : 1 besoin · 2 choix · 3 justifier · 4 verdict. */
+    etape?: 1 | 2 | 3 | 4
   }
 }
 
@@ -30,66 +34,153 @@ export interface SpecimenDemo {
   mesures?: Mesures
 }
 
-// Données de scénario (section 7.7) — parcours de soutenance : un seul spécimen
-// physique, la section de frêne (510 g). Les contrastes pin / forsythia (qui
-// exigeaient d'autres morceaux de bois en main) sont retirés ; l'arc pédagogique
-// tient en 7 étapes.
-// Section ronde de frêne : Ø 12 cm (longueur = largeur) × 5,1 cm = 734 cm³ ;
-// 510 g → densité 0,69 (lourd). Boîte englobante : l'app calcule la densité sur L×l×e.
+// Parcours de soutenance « cliquer sur Suivant » : un seul spécimen physique (la
+// section de frêne). Chaque étape ne change qu'UN état visible — on sépare
+// « modale ouverte vide » et « modale remplie » pour montrer le raisonnement pas
+// à pas. Le spécimen est créé SANS mesures ni réponses : la démo les injecte.
+// Section de frêne : 12 × 12 × 5,1 cm = 734 cm³ ; 510 g → densité 0,69 (lourd).
 export const SPECIMENS_DEMO: SpecimenDemo[] = [
-  {
-    id: 'demo-frene',
-    nom: 'Section n°1',
-    mesures: { longueur: 12, largeur: 12, epaisseur: 5.1, masse: 510 },
-  },
+  { id: 'demo-frene', nom: 'Spécimen sans nom' },
 ]
 
+const MESURES_FRENE: Mesures = { longueur: 12, largeur: 12, epaisseur: 5.1, masse: 510 }
+
 export const ETAPES_DEMO: EtapeDemo[] = [
+  // 1 — Accueil.
   {
-    id: 'principe',
+    id: 'accueil',
     route: '/',
     texte: 'Comprendre avant de faire. Le numérique avant et après la sortie, jamais à sa place.',
   },
+  // 2 — Écran d'observation, par défaut.
   {
-    id: 'densite',
+    id: 'observer-defaut',
+    route: '/observer/demo-frene',
+    texte: "Une section posée sur la table — on ne sait pas encore ce que c'est. On part de zéro.",
+  },
+  // 3 — Le spécimen prend un nom.
+  {
+    id: 'observer-nom',
+    route: '/observer/demo-frene',
+    texte: "On lui donne un nom pour s'y retrouver : « Tronc n°1 ».",
+    injecte: { nom: 'Tronc n°1' },
+  },
+  // 4 — Modale « Soupeser et mesurer », vide.
+  {
+    id: 'densite-vide',
     route: '/observer/demo-frene?test=soupeser',
-    texte: "Une section posée sur la table — on ne sait pas encore ce que c'est. On la soupèse, on mesure : densité 0,69. Lourd.",
-    injecte: {
-      mesures: { longueur: 12, largeur: 12, epaisseur: 5.1, masse: 510 },
-      answers: { masse: 'lourd' },
-    },
+    texte: 'Premier test : soupeser et mesurer. La fiche explique le geste, rien n’est encore saisi.',
   },
+  // 5 — Mesures remplies → densité.
   {
-    id: 'coupe',
+    id: 'densite-remplie',
+    route: '/observer/demo-frene?test=soupeser',
+    texte: 'On saisit les quatre mesures : densité 0,69. Un bois lourd.',
+    injecte: { mesures: MESURES_FRENE, answers: { masse: 'lourd' } },
+  },
+  // 6 — Modale « Sentir et toucher », vide.
+  {
+    id: 'sentir-vide',
+    route: '/observer/demo-frene?test=odeur',
+    texte: 'Deuxième test : sentir et toucher une surface fraîchement coupée.',
+  },
+  // 7 — Résine : non.
+  {
+    id: 'sentir-remplie',
+    route: '/observer/demo-frene?test=odeur',
+    texte: "Aucune odeur de résine : ce n'est pas un résineux.",
+    injecte: { answers: { resine: 'non' } },
+  },
+  // 8 — Modale « Lire la coupe », vide.
+  {
+    id: 'coupe-vide',
     route: '/observer/demo-frene?test=coupe',
-    texte: 'À la loupe : un anneau de gros pores au début de chaque cerne. Pas de résine.',
-    injecte: { answers: { resine: 'non', coupe: 'pores-zone' } },
+    texte: 'Troisième test : lire la coupe à la loupe.',
   },
+  // 9 — Coupe : anneau de gros pores.
   {
-    id: 'identifier',
+    id: 'coupe-remplie',
+    route: '/observer/demo-frene?test=coupe',
+    texte: 'Un anneau de gros pores au début de chaque cerne : un bois à zone poreuse.',
+    injecte: { answers: { coupe: 'pores-zone' } },
+  },
+  // 10 — Identification : encore trop de candidats.
+  {
+    id: 'identifier-trop',
     route: '/identifier/demo-frene',
-    texte: "Il reste deux candidats. L'app ne tranche pas : elle propose le test qui les départage — la moelle.",
-    injecte: {},
+    texte: "Plusieurs bois correspondent encore. L'app ne tranche pas : elle propose le test qui départage le mieux.",
   },
+  // 11 — Modale « Écorce et rameau », vide.
   {
-    id: 'moelle',
+    id: 'ecorce-vide',
+    route: '/observer/demo-frene?test=ecorce-rameau',
+    texte: 'On fait le test suggéré : écorce et rameau.',
+  },
+  // 12 — Écorce + rameau remplis.
+  {
+    id: 'ecorce-remplie',
+    route: '/observer/demo-frene?test=ecorce-rameau',
+    texte: 'Écorce grise en losanges, bourgeons noirs opposés : la signature du frêne.',
+    injecte: { answers: { ecorce: 'grise-losanges', rameau: 'bourgeons-noirs-opposes', moelle: 'fine' } },
+  },
+  // 13 — Identification terminée.
+  {
+    id: 'identifier-fini',
     route: '/identifier/demo-frene',
-    texte: "Moelle fine : proposition, frêne. On confirme par l'écorce.",
-    injecte: {
-      answers: { moelle: 'fine', ecorce: 'grise-losanges' },
-      identification: 'frene',
-    },
+    texte: 'Proposition confirmée : frêne commun. Le jeune a déduit, pas deviné.',
+    injecte: { identification: 'frene' },
   },
+  // 14 — Le carnet.
   {
-    id: 'fiche',
+    id: 'carnet',
+    route: '/carnet',
+    texte: 'Le spécimen est consigné dans le carnet : observé, mesuré, identifié.',
+  },
+  // 15 — Fiche atlas du frêne.
+  {
+    id: 'fiche-frene',
     route: '/atlas/frene',
-    texte: "Pourquoi le frêne est tenace : la coupe l'explique. Les usages restent cachés.",
+    texte: "Pourquoi le frêne est tenace : la coupe l'explique. Les usages, eux, restent cachés.",
   },
+  // 16 — La liste des défis.
   {
-    id: 'defi-bol',
+    id: 'defis',
+    route: '/defis',
+    texte: 'Comprendre les propriétés, c’est pouvoir en déduire des usages. Place aux défis.',
+  },
+  // 17 — Défi « Un bol pour manger » : le besoin.
+  {
+    id: 'defi-besoin',
     route: '/defis/bol?specimen=demo-frene',
-    texte: "Le défi : un bol pour manger. Le jeune choisit, justifie, puis l'app révèle.",
-    injecte: { defi: { essenceId: 'frene', cites: ['tenacite', 'durete'] } },
+    texte: 'Le défi : un bol pour manger. D’abord le besoin, sans nommer les propriétés.',
+    injecte: { defi: { essenceId: 'frene', cites: ['tenacite', 'durete', 'travail'], etape: 1 } },
+  },
+  // 18 — Choix du bois.
+  {
+    id: 'defi-choix',
+    route: '/defis/bol?specimen=demo-frene',
+    texte: 'Le jeune choisit un bois : son frêne, qu’il vient d’identifier.',
+    injecte: { defi: { essenceId: 'frene', cites: ['tenacite', 'durete', 'travail'], etape: 2 } },
+  },
+  // 19 — Justification par propriétés.
+  {
+    id: 'defi-justif',
+    route: '/defis/bol?specimen=demo-frene',
+    texte: 'Il justifie son choix par les propriétés qu’il a déduites.',
+    injecte: { defi: { essenceId: 'frene', cites: ['tenacite', 'durete', 'travail'], etape: 3 } },
+  },
+  // 20 — Le verdict et la révélation.
+  {
+    id: 'defi-verdict',
+    route: '/defis/bol?specimen=demo-frene',
+    texte: "L'app confronte le choix aux exigences, puis révèle les usages traditionnels.",
+    injecte: { defi: { essenceId: 'frene', cites: ['tenacite', 'durete', 'travail'], etape: 4 } },
+  },
+  // 21 — Clôture.
+  {
+    id: 'cloture',
+    route: '/?demo=cloture',
+    texte: 'Ce qui se rattrape se déduit. Ce qui ne se rattrape pas s’apprend. — Fin de la démo.',
   },
 ]
 
@@ -161,6 +252,9 @@ export const useDemoStore = defineStore('demo', () => {
       const specimenId = match ? match[2] : null
 
       if (specimenId) {
+        if (inj.nom) {
+          await carnet.mettreAJour(specimenId, { nom: inj.nom })
+        }
         if (inj.mesures && typeof inj.mesures === 'object') {
           await carnet.mettreAJourMesures(specimenId, inj.mesures as Mesures)
         }

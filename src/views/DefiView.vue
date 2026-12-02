@@ -356,21 +356,27 @@ function recommencer(): void {
   analyseVue.value = false
 }
 
-// Injection du mode démo : l'étape démo porte le bois choisi + les propriétés citées ;
-// on affiche directement le verdict (interception registre comprise) pour que le
-// scénario se déroule tout seul à l'écran (section 8.9).
+// Injection du mode démo : l'étape démo porte le bois choisi, les propriétés citées
+// et la SOUS-ÉTAPE du défi à afficher (1 besoin · 2 choix · 3 justifier · 4 verdict),
+// pour dérouler le défi pas à pas au fil des « Suivant » (section 8.9).
 function appliquerDemo(): boolean {
   if (!demo.actif || !defi.value) return false
   const inj = demo.etapeCourante?.injecte?.defi
   if (!inj) return false
   const e = essences.find((x) => x.id === inj.essenceId)
   if (!e) return false
-  choisirEssence(e.id)
-  cites.value = [...inj.cites]
+  const etapeDefi = inj.etape ?? 4
+  // Le bois est pré-choisi dès l'étape « choix » ; les propriétés dès « justifier ».
+  if (etapeDefi >= 2) choisirEssence(e.id)
+  cites.value = etapeDefi >= 3 ? [...inj.cites] : []
   raison.value = ''
-  verdict.value = evaluer(defi.value, e, cites.value)
+  if (etapeDefi === 4) {
+    verdict.value = evaluer(defi.value, e, cites.value)
+  } else {
+    verdict.value = null
+  }
   analyseVue.value = false
-  etape.value = 4
+  etape.value = etapeDefi
   return true
 }
 
