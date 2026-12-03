@@ -66,6 +66,8 @@
       <p class="accueil__principe t-mono">
         Ce qui se rattrape se déduit. Ce qui ne se rattrape pas s'apprend.
       </p>
+      <!-- Accès discret au parcours de soutenance (§8.9). -->
+      <RouterLink to="/demo" class="accueil__demo t-mono">Démo</RouterLink>
     </footer>
   </GridPaper>
 </template>
@@ -78,7 +80,7 @@
  * ?demo=cloture → seule la phrase de principe, en --fs-display.
  */
 import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import GridPaper from '@/components/ui/GridPaper.vue'
 import Crosshairs from '@/components/ui/Crosshairs.vue'
 import PixelWordmark from '@/components/ui/PixelWordmark.vue'
@@ -205,6 +207,24 @@ async function nouveauSpecimen(): Promise<void> {
   margin: 0;
   color: var(--ink-2);
   max-width: 44ch;
+}
+
+/* Accès discret à la démo : petit filet aligné à droite, encre atténuée. */
+.accueil__demo {
+  display: block;
+  margin-top: var(--minor);
+  text-align: right;
+  font-size: var(--fs-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3, var(--ink-2));
+  text-decoration: none;
+  opacity: 0.5;
+}
+
+.accueil__demo:hover {
+  opacity: 1;
+  text-decoration: underline;
 }
 
 /* Mode clôture. */
